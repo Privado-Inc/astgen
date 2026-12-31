@@ -175,6 +175,23 @@ describe("astgen basic functionality", () => {
         })
     })
 
+    it("should not add undefined or null to the types of optional values", async () => {
+        const code = `interface Customer { email: string }
+const list: Customer[] = [];
+const found = list.find(x => x.email);
+const got = new Map<string, Customer>().get("a");
+function first(input?: Customer) { return input; }
+const maybe: Customer | null = null;
+`
+        await setupTestFixture(code, "main.ts", {tsTypes: true}, (tmpDir) => {
+            const parsed = JSON.parse(fs.readFileSync(path.join(tmpDir, "ast_out", "main.ts.typemap")).toString())
+            expect(parsed[findOffsets(code, "found")]).toEqual("Customer")
+            expect(parsed[findOffsets(code, "got")]).toEqual("Customer")
+            expect(parsed[findOffsets(code, "input", 0)]).toEqual("Customer")
+            expect(parsed[findOffsets(code, "maybe")]).toEqual("Customer")
+        })
+    })
+
     it("should produce bounded-length type strings for complex union types", async () => {
         // Validates that the pipeline produces short type strings for complex types.
         // TypeScript's own truncation (~160 chars) handles this; the 500-char guard in

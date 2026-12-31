@@ -149,6 +149,10 @@ export const DEFAULT_TSC_OPTIONS: tsc.CompilerOptions = {
     allowJs: true,
     allowUnreachableCode: true,
     allowUnusedLabels: true,
+    // TypeScript 6 turns `strict` on by default. Types of optional values would
+    // then be `Customer | undefined` instead of `Customer`, and consumers that
+    // look for the type by name would no longer find it.
+    strict: false,
     alwaysStrict: false,
     noUncheckedIndexedAccess: false,
     noPropertyAccessFromIndexSignature: false,
